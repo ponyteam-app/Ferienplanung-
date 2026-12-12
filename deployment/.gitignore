@@ -1,0 +1,6 @@
+.env
+users.caddy
+site/
+*.docx
+*.xlsx
+*.csv
