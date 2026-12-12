@@ -288,10 +288,14 @@ function wordKit(){
  }
  function fillCell(doc,cell,lines){
   let first=[...cell.children].find(x=>x.localName==='p'),pr=first&&[...first.children].find(x=>x.localName==='pPr'),template=pr?.cloneNode(true);
+  let sources=[...cell.getElementsByTagNameNS(NS,'rPr'),...cell.parentNode.getElementsByTagNameNS(NS,'rPr')];
+  function property(name){for(let source of sources){let prop=[...source.children].find(x=>x.localName===name);if(prop)return prop.cloneNode(true)}return null}
+  function defaultProperty(name,value){let p=doc.createElementNS(NS,'w:'+name);p.setAttributeNS(NS,'w:val',value);return p}
+  const fonts=property('rFonts'),size=property('sz')||defaultProperty('sz','16'),sizeCs=property('szCs')||defaultProperty('szCs',size.getAttributeNS(NS,'val')||'16'),language=property('lang');
   for(let c of [...cell.children])if(c.localName!=='tcPr')c.remove();
   for(let line of (lines.length?lines:[{text:'—'}])){
    let p=doc.createElementNS(NS,'w:p');if(template)p.appendChild(template.cloneNode(true));
-   let r=doc.createElementNS(NS,'w:r'),rp=doc.createElementNS(NS,'w:rPr'),co=doc.createElementNS(NS,'w:color');co.setAttributeNS(NS,'w:val',line.red?'C00000':'000000');rp.appendChild(co);if(line.red){let b=doc.createElementNS(NS,'w:b');rp.appendChild(b)}r.appendChild(rp);
+   let r=doc.createElementNS(NS,'w:r'),rp=doc.createElementNS(NS,'w:rPr');if(fonts)rp.appendChild(fonts.cloneNode(true));if(line.red){let b=doc.createElementNS(NS,'w:b');rp.appendChild(b)}rp.appendChild(defaultProperty('color',line.red?'C00000':'000000'));rp.appendChild(size.cloneNode(true));rp.appendChild(sizeCs.cloneNode(true));if(language)rp.appendChild(language.cloneNode(true));r.appendChild(rp);
    let t=doc.createElementNS(NS,'w:t');t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');t.textContent=line.text;r.appendChild(t);p.appendChild(r);cell.appendChild(p)
   }
  }
