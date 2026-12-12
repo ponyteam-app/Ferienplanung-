@@ -1,0 +1,19 @@
+# Pilot: only static application, no uploaded or saved planning documents.
+{$APP_DOMAIN} {
+	encode zstd gzip
+	basic_auth {
+		import /etc/caddy/users.caddy
+	}
+	header {
+		Cache-Control "no-store"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Strict-Transport-Security "max-age=31536000"
+		Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		-Server
+	}
+	root * /srv
+	file_server
+}
